@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bảng Sản Phẩm</title>
+<style>
+body { font-family: Arial; padding: 20px; background: #f2f2f2; }
+h2 { margin-bottom: 10px; }
+#search { width:100%; padding:10px; margin-bottom:15px; font-size:16px; border:1px solid #ccc; }
+table { width:100%; border-collapse: collapse; background: #fff; }
+th, td { padding:10px; border:1px solid #ddd; }
+th { background: #4CAF50; color:white; }
+tr:hover { background:#f0f8ff; }
+</style>
+</head>
+<body>
+
+<h2>DANH SÁCH SẢN PHẨM</h2>
+<input type="text" id="search" placeholder="Tìm tên sản phẩm...">
+<table id="productTable">
+<thead>
+<tr>
+<th>Tên sản phẩm</th>
+<th>Dung lượng</th>
+<th>Màu</th>
+<th>Xuất xứ</th>
+<th>Imei 1</th>
+<th>Imei 2</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<script>
+// Thay bằng Sheet ID của bạn (hoặc dùng Sheet mình đã public)
+const SHEET_ID = "1u99-kAkEs5CT2Egz2qeBI_3C1ltc9E4MTv6WLBTzxkc";
+const URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=0`;
+
+let allRows = [];
+
+fetch(URL)
+  .then(res => res.text())
+  .then(txt => {
+    // Cắt wrapper của GViz JSON
+    const jsonText = txt.substring(txt.indexOf('{'), txt.lastIndexOf('}')+1);
+    const data = JSON.parse(jsonText);
+    allRows = data.table.rows;
+    renderTable(allRows);
+  })
+  .catch(err => console.error("Lỗi load Google Sheet:", err));
+
+function renderTable(rows) {
+  const tbody = document.querySelector("#productTable tbody");
+  tbody.innerHTML = "";
+  rows.forEach(r => {
+    const c = r.c;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${(c[1]?.v || "") + " " + (c[2]?.v || "")}</td>
+      <td>${c[3]?.v || ""}</td>
+      <td>${c[4]?.v || ""}</td>
+      <td>${c[5]?.v || ""}</td>
+      <td>${c[6]?.v || ""}</td>
+      <td>${c[7]?.v || ""}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// // Tìm kiếm theo tên sản phẩm
+// document.getElementById("search").addEventListener("keyup", () => {
+//   const key = document.getElementById("search").value.toLowerCase();
+//   const filtered = allRows.filter(r => {
+//     const name = String(r.c[0]?.v || "").toLowerCase();
+//     return name.includes(key);
+//   });
+//   renderTable(filtered);
+// });
+// Tìm kiếm theo toàn bộ cột
+document.getElementById("search").addEventListener("keyup", () => {
+  const key = document.getElementById("search").value.toLowerCase();
+
+  const filtered = allRows.filter(r => {
+    return r.c.some(cell => {
+      const val = String(cell?.v || "").toLowerCase();
+      return val.includes(key);
+    });
+  });
+
+  renderTable(filtered);
+});
+
+</script>
+
+</body>
+</html>
